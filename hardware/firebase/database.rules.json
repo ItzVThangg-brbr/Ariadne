@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "sensors": {
+      ".read": true,
+      "$sensor": {
+        ".write": "auth != null && auth.uid === 'THAY_BANG_UID_THIET_BI' && ($sensor === 'dht1' || $sensor === 'dht2')",
+        ".validate": "newData.hasChildren(['temperature', 'humidity', 'updatedAt'])",
+        "temperature": { ".validate": "newData.isNumber() && newData.val() >= -40 && newData.val() <= 80" },
+        "humidity": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+        "updatedAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

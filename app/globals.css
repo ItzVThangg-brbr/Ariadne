@@ -1,0 +1,472 @@
+﻿@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "SF Pro Rounded", ui-rounded, var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-heading: "SF Pro Rounded", ui-rounded, var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * Hai giao diện: sáng (mặc định, :root) và tối (class "dark" trên <html>, bật bằng nút mặt trời/mặt trăng ở thanh điều hướng,
+ * xem components/theme-toggle.tsx). Phần lớn màu lấy qua biến nên đổi giao diện chỉ là đổi giá trị biến ở khối .dark bên dưới.
+ */
+:root {
+  color-scheme: light;
+  --background: #fbf4ec;
+  --foreground: #2b2118;
+  --card: #ffffff;
+  --card-foreground: #2b2118;
+  --popover: #fffaf5;
+  --popover-foreground: #2b2118;
+  --primary: #b4532a;
+  --primary-foreground: #ffffff;
+  --secondary: #f6e3d4;
+  --secondary-foreground: #8f3f1d;
+  --muted: #f3ebe1;
+  --muted-foreground: #6b5c4f;
+  --accent: #f6e3d4;
+  --accent-foreground: #8f3f1d;
+  --destructive: #b3261e;
+  --success: #2e7d4f;
+  --warning: #9a6a00;
+  --border: #e6dccf;
+  --input: #e6dccf;
+  --ring: #b4532a;
+  --chart-1: #b4532a;
+  --chart-2: #c98a00;
+  --chart-3: #2e7d4f;
+  --chart-4: #7a6b5d;
+  --chart-5: #8f3f1d;
+  --radius: 0.875rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #2b2118;
+  --sidebar-primary: #b4532a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f6e3d4;
+  --sidebar-accent-foreground: #8f3f1d;
+  --sidebar-border: #e6dccf;
+  --sidebar-ring: #b4532a;
+
+  /* Kính lỏng (xem .glass và .glass-strong) */
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.3) 55%, rgba(255, 244, 232, 0.4));
+  --glass-strong-bg: linear-gradient(135deg, rgba(255, 253, 250, 0.8), rgba(255, 250, 244, 0.55));
+  --glass-border: rgba(255, 255, 255, 0.8);
+  --glass-border-strong: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 12px 38px rgba(120, 60, 30, 0.12);
+  --glass-shadow-strong: 0 16px 48px rgba(120, 60, 30, 0.16);
+  --glass-shadow-hover: 0 24px 54px rgba(120, 60, 30, 0.2);
+  --glass-hi: rgba(255, 255, 255, 0.95); /* viền sáng phía trên */
+  --glass-hi-soft: rgba(255, 255, 255, 0.28); /* ánh sáng nhẹ bên trong */
+  --glass-sheen: 255, 255, 255; /* màu vệt sáng lướt qua khi rê chuột (dạng r, g, b) */
+  --glass-fallback: rgba(255, 250, 245, 0.96);
+  /* Cửa sổ và popup gần như đặc (không dùng làm mờ nền cho nhẹ máy) */
+  --pop-bg: linear-gradient(135deg, rgba(255, 253, 250, 0.98), rgba(255, 244, 232, 0.97));
+  /* Lớp phủ của màn chuyển cảnh và ảnh nền */
+  --wash: 251, 244, 236;
+  --overlay-wash: rgba(251, 244, 236, 0.82);
+}
+
+/* Giao diện tối: nâu than ấm, cam sáng hơn để đủ độ tương phản. */
+.dark {
+  color-scheme: dark;
+  --background: #16110d;
+  --foreground: #f3eadf;
+  --card: #211a14;
+  --card-foreground: #f3eadf;
+  --popover: #211a14;
+  --popover-foreground: #f3eadf;
+  --primary: #e8834f;
+  --primary-foreground: #1d120a;
+  --secondary: #3a2a1f;
+  --secondary-foreground: #f2c9ab;
+  --muted: #2a211a;
+  --muted-foreground: #b9a999;
+  --accent: #3a2a1f;
+  --accent-foreground: #f2c9ab;
+  --destructive: #f0706a;
+  --success: #5cc88e;
+  --warning: #e6b44c;
+  --border: #3b3026;
+  --input: #3b3026;
+  --ring: #e8834f;
+  --chart-1: #e8834f;
+  --chart-2: #e6b44c;
+  --chart-3: #5cc88e;
+  --chart-4: #a8978a;
+  --chart-5: #f2c9ab;
+  --sidebar: #211a14;
+  --sidebar-foreground: #f3eadf;
+  --sidebar-primary: #e8834f;
+  --sidebar-primary-foreground: #1d120a;
+  --sidebar-accent: #3a2a1f;
+  --sidebar-accent-foreground: #f2c9ab;
+  --sidebar-border: #3b3026;
+  --sidebar-ring: #e8834f;
+
+  /*
+   * Mọi lớp "bg-white/xx", "border-white/xx" trong code đọc biến --color-white của Tailwind, nên đổi biến này là
+   * các lớp phủ trắng thành lớp phủ nâu sáng nhẹ trên nền tối, không phải sửa từng nơi.
+   */
+  --color-white: #4a3b2f;
+
+  --glass-bg: linear-gradient(135deg, rgba(255, 232, 210, 0.1), rgba(255, 232, 210, 0.045) 55%, rgba(232, 131, 79, 0.07));
+  --glass-strong-bg: linear-gradient(135deg, rgba(52, 40, 31, 0.84), rgba(36, 28, 21, 0.66));
+  --glass-border: rgba(255, 232, 210, 0.14);
+  --glass-border-strong: rgba(255, 232, 210, 0.2);
+  --glass-shadow: 0 12px 38px rgba(0, 0, 0, 0.45);
+  --glass-shadow-strong: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --glass-shadow-hover: 0 24px 54px rgba(0, 0, 0, 0.6);
+  --glass-hi: rgba(255, 232, 210, 0.2);
+  --glass-hi-soft: rgba(255, 232, 210, 0.04);
+  --glass-sheen: 255, 220, 190;
+  --glass-fallback: rgba(34, 26, 20, 0.97);
+  --pop-bg: linear-gradient(135deg, rgba(44, 34, 26, 0.99), rgba(33, 26, 20, 0.98));
+  --wash: 22, 17, 13;
+  --overlay-wash: rgba(22, 17, 13, 0.88);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+    /* Chừa chỗ cho thanh điều hướng cố định để phần tử được focus không bị che. */
+    scroll-padding-top: 6rem;
+    -webkit-tap-highlight-color: rgba(180, 83, 42, 0.15);
+  }
+  a,
+  button,
+  [role="button"],
+  summary {
+    touch-action: manipulation;
+  }
+  /* Ẩn mọi thanh cuộn (vẫn cuộn được bằng chuột, bàn di chuột, cảm ứng, bàn phím). */
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* Nền ấm có các vệt màu mờ phía sau để lớp kính (glass) nhìn thấy được. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(48rem 34rem at 6% -6%, rgba(224, 123, 76, 0.5), transparent 62%),
+      radial-gradient(44rem 34rem at 100% 4%, rgba(244, 190, 130, 0.62), transparent 62%),
+      radial-gradient(40rem 32rem at 0% 62%, rgba(232, 179, 57, 0.26), transparent 62%),
+      radial-gradient(46rem 36rem at 70% 100%, rgba(180, 83, 42, 0.32), transparent 62%);
+  }
+  /* Giao diện tối: các vệt sáng cam dịu hơn trên nền than. */
+  .dark body::before {
+    background:
+      radial-gradient(48rem 34rem at 6% -6%, rgba(224, 123, 76, 0.22), transparent 62%),
+      radial-gradient(44rem 34rem at 100% 4%, rgba(200, 120, 60, 0.18), transparent 62%),
+      radial-gradient(40rem 32rem at 0% 62%, rgba(232, 179, 57, 0.08), transparent 62%),
+      radial-gradient(46rem 36rem at 70% 100%, rgba(180, 83, 42, 0.2), transparent 62%);
+  }
+  /* Ảnh nền thử nghiệm (bật bằng SITE_BACKGROUND.enabled trong lib/site-content.ts): lớp màu nền phủ lên ảnh để chữ đọc được. */
+  body[data-bg="image"]::before,
+  .dark body[data-bg="image"]::before {
+    background:
+      linear-gradient(rgb(var(--wash) / var(--bg-wash, 0.72)), rgb(var(--wash) / var(--bg-wash, 0.72))),
+      var(--bg-image) center / cover no-repeat;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Màn chuyển cảnh đăng nhập / đăng xuất (xem components/auth-transition.tsx). */
+@keyframes auth-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes auth-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+.auth-progress {
+  transform-origin: left;
+  animation: auth-progress 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.auth-ring {
+  animation: auth-ring 1.8s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-progress {
+    animation: none;
+  }
+  .auth-ring {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/*
+ * Đổi giao diện sáng/tối (components/theme-toggle.tsx): vòng tròn lan ra từ nút bấm bằng View Transitions API.
+ * Ảnh cũ và ảnh mới của trang đều đứng yên, chỉ ảnh mới được cắt theo vòng tròn đang lớn dần (JS đặt clip-path).
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+/* Trình duyệt chưa có View Transitions: chuyển màu êm trong khoảnh khắc đổi (class được gắn rồi gỡ bằng JS). */
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease,
+    border-color 0.45s ease,
+    box-shadow 0.45s ease !important;
+}
+/* Bản đồ nền sáng: ở giao diện tối đảo màu và giảm độ sáng cho khớp. */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+}
+
+@layer components {
+  /* Kính mờ: dùng cho thẻ, thanh điều hướng, hộp thoại. */
+  /* Kính lỏng: nền sáng chéo, viền sáng, ánh sáng bên trong và bóng đổ mềm. */
+  /* Màu của kính nằm ở các biến --glass-* (khai báo ở :root và .dark). */
+  .glass {
+    background: var(--glass-bg);
+    /* Bán kính mờ vừa phải: càng lớn càng nặng khi ô chuyển động hoặc khi cuộn trang. */
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      var(--glass-shadow),
+      inset 0 1.5px 0 var(--glass-hi),
+      inset 0 0 24px var(--glass-hi-soft);
+    border-radius: var(--radius-2xl);
+  }
+  .glass-strong {
+    background: var(--glass-strong-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow:
+      var(--glass-shadow-strong),
+      inset 0 1.5px 0 var(--glass-hi),
+      inset 0 0 26px var(--glass-hi-soft);
+  }
+  /* Cửa sổ, popup: gần như đặc, không backdrop-filter (xem components/home/expand-card.tsx và navbar.tsx). */
+  .surface-pop {
+    background: var(--pop-bg);
+  }
+  /* Thẻ bấm được: nổi lên, phồng nhẹ và có vệt sáng lướt qua (nhòe nhẹ như chuyển động nhanh). */
+  .glass-lift {
+    position: relative;
+    overflow: hidden;
+    transition:
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .glass-lift::after {
+    content: "";
+    position: absolute;
+    inset: -20% -60%;
+    pointer-events: none;
+    /* Vệt sáng mềm bằng chính dải màu chuyển (không dùng filter: blur, rất nặng trên vùng lớn đang chuyển động). */
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      rgb(var(--glass-sheen) / 0.25) 42%,
+      rgb(var(--glass-sheen) / 0.7) 50%,
+      rgb(var(--glass-sheen) / 0.25) 58%,
+      transparent 70%
+    );
+    will-change: transform, opacity;
+    transform: translateX(-70%) skewX(-12deg);
+    opacity: 0;
+    transition:
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.5s ease;
+  }
+  .glass-lift:hover,
+  .glass-lift:focus-visible {
+    transform: translateY(-5px) scale(1.015);
+    box-shadow:
+      var(--glass-shadow-hover),
+      inset 0 1.5px 0 var(--glass-hi),
+      inset 0 0 30px var(--glass-hi-soft);
+  }
+  .glass-lift:hover::after,
+  .glass-lift:focus-visible::after {
+    transform: translateX(70%) skewX(-12deg);
+    opacity: 1;
+  }
+  .glass-lift:active {
+    transform: translateY(-1px) scale(0.99);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass,
+    .glass-strong {
+      background: var(--glass-fallback);
+    }
+  }
+
+  /*
+   * Hiện ra và mất đi khi cuộn, cả hai chiều (xem components/reveal.tsx).
+   * Trạng thái nằm ở thuộc tính data-reveal: "in" (đang trong khung nhìn), "below" (ra phía dưới), "above" (ra phía trên).
+   * Motion blur = nhòe mạnh lúc vào/ra rồi nét dần. Trạng thái "in" kết thúc ở filter/transform = none (không blur(0)) để
+   * ô không giữ lại lớp xử lý đồ họa riêng, tránh nặng máy khi đứng yên.
+   */
+  .reveal {
+    /* Mất đi: nhanh gọn, không trễ theo thứ tự. */
+    transition:
+      opacity 0.5s cubic-bezier(0.4, 0, 0.7, 1),
+      transform 0.65s cubic-bezier(0.4, 0, 0.2, 1),
+      filter 0.5s cubic-bezier(0.4, 0, 0.7, 1);
+  }
+  .reveal[data-reveal="in"] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    /* Hiện ra: chậm hơn, êm, và lần lượt theo --reveal-delay. */
+    transition:
+      opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal[data-reveal="below"] {
+    opacity: 0;
+    transform: translate3d(0, 56px, 0) scale(0.94);
+    filter: blur(12px);
+  }
+  .reveal[data-reveal="above"] {
+    opacity: 0;
+    transform: translate3d(0, -56px, 0) scale(0.94);
+    filter: blur(12px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    .reveal[data-reveal],
+    .glass-lift,
+    .glass-lift::after {
+      transition: none;
+    }
+    .reveal[data-reveal] {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+    .glass-lift:hover,
+    .glass-lift:focus-visible {
+      transform: none;
+    }
+    .glass-lift:hover::after,
+    .glass-lift:focus-visible::after {
+      opacity: 0;
+    }
+  }
+}
+
+/* In phiếu hiện vật: chỉ in phần .print-sheet, ẩn mọi thứ khác. */
+@media print {
+  body:has(.print-sheet) {
+    background: #fff !important;
+  }
+  body:has(.print-sheet) * {
+    visibility: hidden;
+  }
+  body:has(.print-sheet) .print-sheet,
+  body:has(.print-sheet) .print-sheet * {
+    visibility: visible;
+  }
+  body:has(.print-sheet) .print-sheet {
+    position: absolute;
+    inset: 0 0 auto 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  body:has(.print-sheet) .no-print,
+  body:has(.print-sheet) > :not(main) {
+    display: none !important;
+  }
+  .print-sheet img,
+  .print-sheet tr {
+    break-inside: avoid;
+  }
+}

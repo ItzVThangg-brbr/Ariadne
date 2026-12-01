@@ -1,0 +1,6 @@
+.claude
+.env*
+.next
+node_modules
+hardware
+cap.yml
