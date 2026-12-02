@@ -48,13 +48,13 @@ function useSupabase() {
 
 function GoogleButton() {
   const getClient = useSupabase();
-  const { play, cancel } = useAuthTransition();
+  const { arm, cancel } = useAuthTransition();
 
   async function onClick() {
     const supabase = getClient();
     if (!supabase) return;
-    // Trang sắp rời sang Google rồi quay về, nên nhớ để màn chuyển cảnh hiện tiếp khi quay lại.
-    play("login", { persist: true });
+    // Trang sắp rời sang Google: chỉ nhớ, chưa hiện gì. Màn chào mừng hiện sau khi đăng nhập xong và quay về.
+    arm("login");
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${location.origin}/auth/callback` },

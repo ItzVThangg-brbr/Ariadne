@@ -301,8 +301,17 @@ export function Navbar({ role, user }: { role: Role; user: NavUser | null }) {
 
   // Khách: nút Đăng nhập. Đã đăng nhập: khung người dùng (máy tính) hoặc khối thông tin + 2 nút (menu điện thoại).
   const loginButton = (
-    <Link href="/auth" className={cn(buttonVariants({ size: "sm" }), "rounded-full px-4")}>
-      <LogIn /> Đăng nhập
+    <Link
+      href="/auth"
+      className={cn(
+        "group inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-white/40 px-5 text-sm font-bold whitespace-nowrap text-primary-foreground outline-none",
+        "bg-linear-to-b from-primary to-[color-mix(in_oklab,var(--primary)_80%,black)]",
+        "shadow-[0_6px_18px_-4px_color-mix(in_oklab,var(--primary)_60%,transparent),inset_0_1px_0_rgba(255,255,255,0.35)]",
+        "transition-[transform,box-shadow,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:brightness-105 hover:shadow-[0_10px_24px_-4px_color-mix(in_oklab,var(--primary)_70%,transparent),inset_0_1px_0_rgba(255,255,255,0.4)]",
+        "focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 motion-reduce:transition-none",
+      )}
+    >
+      <LogIn className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden /> Đăng nhập
     </Link>
   );
   const desktopAuth = role === "guest" || !user ? loginButton : <UserMenu user={user} role={role} />;

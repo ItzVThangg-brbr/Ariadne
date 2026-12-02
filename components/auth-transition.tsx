@@ -23,11 +23,13 @@ const EXIT_MS = 500;
 interface AuthTransitionApi {
   /** Bật màn chuyển cảnh. `persist`: trang sắp tải lại hoàn toàn (Google), nên nhớ để hiện tiếp sau khi quay về. */
   play: (kind: TransitionKind, options?: { persist?: boolean }) => void;
+  /** Chỉ ghi nhớ, chưa hiện gì: dùng khi sắp rời sang Google, màn chỉ hiện sau khi quay về đã đăng nhập xong. */
+  arm: (kind: TransitionKind) => void;
   /** Tắt ngay (khi thao tác thất bại). */
   cancel: () => void;
 }
 
-const AuthTransitionContext = createContext<AuthTransitionApi>({ play: () => {}, cancel: () => {} });
+const AuthTransitionContext = createContext<AuthTransitionApi>({ play: () => {}, arm: () => {}, cancel: () => {} });
 
 export const useAuthTransition = () => useContext(AuthTransitionContext);
 
@@ -66,6 +68,12 @@ export function AuthTransitionProvider({ children }: { children: React.ReactNode
     [begin],
   );
 
+  const arm = useCallback<AuthTransitionApi["arm"]>((kind) => {
+    try {
+      sessionStorage.setItem(FLAG, kind);
+    } catch {}
+  }, []);
+
   const cancel = useCallback(() => {
     try {
       sessionStorage.removeItem(FLAG);
@@ -81,6 +89,8 @@ export function AuthTransitionProvider({ children }: { children: React.ReactNode
       sessionStorage.removeItem(FLAG);
     } catch {}
     if (kind !== "login" && kind !== "signup" && kind !== "logout") return;
+    // Quay về trang đăng nhập nghĩa là Google chưa cho vào (hủy hoặc lỗi): không chào mừng.
+    if (kind === "login" && window.location.pathname.startsWith("/auth")) return;
     const resumed = kind;
     const timer = setTimeout(() => begin(resumed, false), 0);
     return () => clearTimeout(timer);
@@ -89,7 +99,11 @@ export function AuthTransitionProvider({ children }: { children: React.ReactNode
   // Trang được khôi phục từ bộ nhớ đệm khi bấm Quay lại: bỏ màn đang treo.
   useEffect(() => {
     const onShow = (e: PageTransitionEvent) => {
-      if (e.persisted) setState(null);
+      if (!e.persisted) return;
+      setState(null);
+      try {
+        sessionStorage.removeItem(FLAG); // bấm Quay lại từ trang Google: bỏ cờ chờ
+      } catch {}
     };
     window.addEventListener("pageshow", onShow);
     return () => window.removeEventListener("pageshow", onShow);
@@ -113,7 +127,7 @@ export function AuthTransitionProvider({ children }: { children: React.ReactNode
     return () => clearTimeout(timer);
   }, [leaving]);
 
-  const api = useMemo(() => ({ play, cancel }), [play, cancel]);
+  const api = useMemo(() => ({ play, arm, cancel }), [play, arm, cancel]);
   const copy = state ? COPY[state.kind] : null;
 
   return (
