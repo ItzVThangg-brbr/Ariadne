@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, LogIn, LogOut, Menu, Pencil } from "lucide-react";
 import { useAuthTransition } from "@/components/auth-transition";
@@ -44,19 +44,21 @@ interface Pill {
 function useGlide(restKey: string) {
   const ref = useRef<HTMLElement>(null);
   const [pill, setPill] = useState<Pill | null>(null);
+  const lastEl = useRef<HTMLElement | null>(null); // mục mà viên kính đang đứng (hoặc đang lướt tới)
 
   // Viên thuốc lớn hơn mục một chút (PAD_X, PAD_Y mỗi phía) để thoáng chữ; chỉnh hai số này để to/nhỏ hơn.
   const PAD_X = 4;
   const PAD_Y = 3;
-  const measure = (el: HTMLElement | null | undefined) =>
-    el
-      ? setPill({
-          x: el.offsetLeft - PAD_X,
-          y: el.offsetTop - PAD_Y,
-          w: el.offsetWidth + PAD_X * 2,
-          h: el.offsetHeight + PAD_Y * 2,
-        })
-      : setPill(null);
+  const measure = (el: HTMLElement | null | undefined) => {
+    lastEl.current = el ?? null;
+    if (!el) return setPill(null);
+    setPill({
+      x: el.offsetLeft - PAD_X,
+      y: el.offsetTop - PAD_Y,
+      w: el.offsetWidth + PAD_X * 2,
+      h: el.offsetHeight + PAD_Y * 2,
+    });
+  };
 
   const rest = useCallback(() => {
     // Phần đang xem (location) ưu tiên hơn trang hiện tại (page).
@@ -81,6 +83,8 @@ function useGlide(restKey: string) {
   };
 
   return {
+    /** Viên kính đã ở (hoặc đang lướt tới) mục này chưa. */
+    at: (el: HTMLElement) => lastEl.current === el,
     props: {
       ref,
       onPointerOver: (e: React.PointerEvent) => hover(e.target),
@@ -199,6 +203,7 @@ function UserMenu({ user, role }: { user: NavUser; role: Role }) {
 
 export function Navbar({ role, user }: { role: Role; user: NavUser | null }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { play } = useAuthTransition();
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("du-an");
@@ -222,19 +227,34 @@ export function Navbar({ role, user }: { role: Role; user: NavUser | null }) {
   const current = pendingHref ?? pathname;
   const isActive = (href: string) => (href === "/" ? current === "/" : current.startsWith(href));
 
-  // Bấm một mục trang: nhớ lại để sáng ngay. Bấm kèm Ctrl/Cmd/Shift (mở tab mới) thì không tính.
-  const startNav = (href: string, e: React.MouseEvent) => {
+  // Bấm một mục trang: viên kính lướt tới mục đó TRƯỚC, đợi lướt xong rồi mới chuyển trang.
+  // Viên kính đã nằm sẵn ở mục đó (do rê chuột), menu điện thoại (không có viên kính) hoặc người dùng
+  // bật giảm chuyển động thì chuyển ngay. Bấm kèm Ctrl/Cmd/Shift (mở tab mới) thì để trình duyệt tự xử lý.
+  const GLIDE_WAIT_MS = 320; // viên kính chạy 500ms nhưng đã gần tới đích sau chừng này
+  const navTimer = useRef(0);
+  const startNav = (href: string, e: React.MouseEvent<HTMLAnchorElement>, mobile: boolean) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (href === pathname) {
       setPending(null);
       return;
     }
+    e.preventDefault();
     setPending({ href, from: pathname });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wait = mobile || reduce || glide.at(e.currentTarget) ? 0 : GLIDE_WAIT_MS;
+    window.clearTimeout(navTimer.current);
+    navTimer.current = window.setTimeout(() => router.push(href), wait);
     // Phòng khi trang không bao giờ tải xong (lỗi mạng): sau 10 giây trả viên kính về mục thật.
     window.clearTimeout(pendingTimer.current);
-    pendingTimer.current = window.setTimeout(() => setPending(null), 10000);
+    pendingTimer.current = window.setTimeout(() => setPending(null), 10000 + wait);
   };
-  useEffect(() => () => window.clearTimeout(pendingTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(pendingTimer.current);
+      window.clearTimeout(navTimer.current);
+    },
+    [],
+  );
 
   // Bấm một mục: sáng ngay mục đó và tạm dừng theo dõi cuộn cho tới khi trang cuộn xong,
   // nếu không nền kính sẽ nhảy qua từng phần trên đường cuộn.
@@ -281,7 +301,7 @@ export function Navbar({ role, user }: { role: Role; user: NavUser | null }) {
       key={item.href}
       href={item.href}
       onClick={(e) => {
-        startNav(item.href, e);
+        startNav(item.href, e, mobile);
         onClick?.();
       }}
       data-nav-item
