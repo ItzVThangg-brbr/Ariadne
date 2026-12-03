@@ -203,16 +203,38 @@ export function Navbar({ role, user }: { role: Role; user: NavUser | null }) {
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("du-an");
 
+  // Mục vừa bấm trong lúc trang mới còn đang tải: sáng ngay mục đó, viên kính ở lại đó thay vì quay về mục cũ.
+  // Chỉ có hiệu lực khi đường dẫn còn là trang lúc bấm (`from`); trang mới tải xong, hoặc bị chuyển hướng sang
+  // nơi khác, thì tự hết hiệu lực và mục đang chọn tính theo pathname như thường.
+  const [pending, setPending] = useState<{ href: string; from: string } | null>(null);
+  const pendingTimer = useRef(0);
+  const pendingHref = pending && pending.from === pathname ? pending.href : null;
+
   const onHome = pathname === "/";
   // Menu nhà khảo cổ đã dài nên không thêm các mục trang chủ vào.
   const showSections = onHome && role !== "expert";
-  const glide = useGlide(`${pathname}|${role}|${showSections ? activeSection : ""}`);
+  const glide = useGlide(`${pathname}|${pendingHref ?? ""}|${role}|${showSections ? activeSection : ""}`);
 
   // Menu chỉ hiện mục mà vai trò hiện tại được vào (chặn thật nằm ở middleware + từng trang).
   const main = MAIN_NAV.filter((i) => hasRole(role, i.min));
   const lab = LAB_NAV.filter((i) => hasRole(role, i.min));
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const current = pendingHref ?? pathname;
+  const isActive = (href: string) => (href === "/" ? current === "/" : current.startsWith(href));
+
+  // Bấm một mục trang: nhớ lại để sáng ngay. Bấm kèm Ctrl/Cmd/Shift (mở tab mới) thì không tính.
+  const startNav = (href: string, e: React.MouseEvent) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (href === pathname) {
+      setPending(null);
+      return;
+    }
+    setPending({ href, from: pathname });
+    // Phòng khi trang không bao giờ tải xong (lỗi mạng): sau 10 giây trả viên kính về mục thật.
+    window.clearTimeout(pendingTimer.current);
+    pendingTimer.current = window.setTimeout(() => setPending(null), 10000);
+  };
+  useEffect(() => () => window.clearTimeout(pendingTimer.current), []);
 
   // Bấm một mục: sáng ngay mục đó và tạm dừng theo dõi cuộn cho tới khi trang cuộn xong,
   // nếu không nền kính sẽ nhảy qua từng phần trên đường cuộn.
@@ -258,7 +280,10 @@ export function Navbar({ role, user }: { role: Role; user: NavUser | null }) {
     <Link
       key={item.href}
       href={item.href}
-      onClick={onClick}
+      onClick={(e) => {
+        startNav(item.href, e);
+        onClick?.();
+      }}
       data-nav-item
       aria-current={isActive(item.href) ? "page" : undefined}
       className={cn(
@@ -281,12 +306,13 @@ export function Navbar({ role, user }: { role: Role; user: NavUser | null }) {
         onClick?.();
       }}
       data-nav-item
-      aria-current={activeSection === s.id ? "location" : undefined}
+      // Đang chờ sang trang khác thì mục phần trang chủ không sáng, nhường viên kính cho mục vừa bấm.
+      aria-current={activeSection === s.id && !pendingHref ? "location" : undefined}
       className={cn(
         "relative z-10 rounded-full px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors duration-300 hover:text-accent-foreground",
-        activeSection === s.id && "text-accent-foreground",
+        activeSection === s.id && !pendingHref && "text-accent-foreground",
         mobile && "hover:bg-white/70",
-        mobile && activeSection === s.id && "bg-white/80 shadow-sm",
+        mobile && activeSection === s.id && !pendingHref && "bg-white/80 shadow-sm",
       )}
     >
       {s.label}

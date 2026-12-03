@@ -47,6 +47,54 @@ sudo python3 track_red.py                 # bước 2: chạy thật
 Trước bước 2: nạp `line_follow.py`, **ngắt Pybricks Code khỏi hub**, đợi Pi báo đã nối rồi bấm nút giữa trên hub.
 Ảnh lưu trong `~/ariadne/anh/`, đưa lên web bằng nút tải lên ở trang Thư viện ảnh.
 
+### Cách đơn giản nhất: hub chỉ gửi tín hiệu, Pi stream và chụp
+
+| Thiết bị | File | Việc làm |
+|---|---|---|
+| Hub SPIKE | `spike-hub/send_photo_signal.py` | Mỗi lần chạy chương trình thì gửi một tín hiệu `PHOTO`, không làm gì khác |
+| Raspberry Pi | `pi-camera/camera_pi.py` | Stream `/stream`, `/capture` ở cổng 81 **và** chụp ảnh khi nhận tín hiệu |
+
+```bash
+sudo apt install -y python3-picamera2 python3-bleak
+sudo systemctl stop ariadne-camera          # camera chỉ cho một chương trình dùng
+cd ~/ariadne                                # chép camera_pi.py vào đây
+sudo python3 camera_pi.py --no-hub          # bước 1: chỉ stream, mở http://<IP Pi>:81/stream xem
+sudo python3 camera_pi.py                   # bước 2: stream + nghe hub
+```
+
+Bước 2: nạp `send_photo_signal.py` bằng Pybricks Code, **ngắt Pybricks Code khỏi hub**, đợi Pi in
+"Đã nối hub", rồi bấm nút giữa trên hub để chạy (mỗi lần chạy chụp một ảnh). Pi in "Đã chụp mau-....jpg", ảnh nằm trong
+`~/ariadne/anh/`. Muốn tự chạy khi bật nguồn: trong `ariadne-camera.service` đổi `stream_server.py` thành
+`camera_pi.py` và thêm `bluetooth` vào `SupplementaryGroups` (`video bluetooth`).
+
+Hai cách bên dưới (A và B) làm thêm việc bám line, báo lại cho hub; không cần nếu chỉ muốn chụp theo nút.
+
+### Robot tự báo camera chụp ảnh
+
+Hai cách chụp tự động, **chọn một** (camera chỉ cho một chương trình dùng):
+
+| | Ai quyết định chụp | Hub chạy | Pi chạy |
+|---|---|---|---|
+| A. Bám line + khối đỏ | Pi (thấy khối đỏ bằng camera) | `line_follow.py` | `track_red.py` |
+| B. Hub báo camera | Hub (nút, định kỳ hoặc miếng đỏ dưới cảm biến) | `photo_trigger.py` | `photo_on_signal.py` |
+
+Cách B: hub in `PHOTO` (Pybricks gửi qua Bluetooth), Pi chụp rồi gửi lại `D`, hub cho robot đi tiếp.
+Quá 6 giây không có `D` thì hub tự đi tiếp.
+
+```bash
+sudo apt install -y python3-picamera2 python3-bleak
+sudo systemctl stop ariadne-camera
+cd ~/ariadne                                    # chép stream_server.py và photo_on_signal.py vào đây
+sudo python3 photo_on_signal.py --no-hub        # bước 1: bấm Enter, xem ảnh vào ~/ariadne/anh/
+sudo python3 photo_on_signal.py                 # bước 2: chạy thật
+```
+
+Trước bước 2: nạp `spike-hub/photo_trigger.py` bằng Pybricks Code, **ngắt Pybricks Code khỏi hub**, đợi Pi báo
+"Đã nối hub" rồi bấm nút giữa trên hub. Thử đầu tiên: đặt `FOLLOW_LINE = False` (robot đứng yên), bấm nút
+**phải** trên hub, Pi phải in "Đã chụp ..." và hub hiện số ảnh. Sau đó mới bật bám line, `INTERVAL_S` hoặc
+`MARKER_RED` ở đầu file. Hub hiện chữ `X` nghĩa là Pi không trả lời. Ảnh đưa lên web bằng nút tải lên ở
+trang Thư viện ảnh.
+
 ## 2. Khóa quyền ghi số liệu Firebase
 
 Làm đúng thứ tự, nếu đổi luật trước thì mạch đang chạy sẽ không ghi được nữa.
